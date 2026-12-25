@@ -1,0 +1,15 @@
+.DS_Store
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+node_modules/
+*.STEP
+*.stp
+*.step
+
+*.step
+*.STEP
+*.stp
+*.STP
+.local_cad_paths.json

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RoboSkills Dashboard V0.2 — Standalone Robotics Setup &amp; Control Software</title>
+  <link rel="icon" type="image/svg+xml" href="dashboard/frontend/assets/roboskills_icon.svg">
+  <style>
+    :root { --bg:#08101e; --surface:#111c2e; --s2:#182740; --border:#253856; --text:#f1f5f9; --muted:#94a3b8; --accent:#38bdf8; --blue:#2563eb; --orange:#f97316; --green:#10b981; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:radial-gradient(circle at 20% 0%,#0f274a 0%,var(--bg) 55%); color:var(--text); line-height:1.55; }
+    a { color:var(--accent); text-decoration:none; }
+    .nav { position:sticky; top:0; z-index:99; backdrop-filter:blur(12px); background:rgba(8,16,30,.88); border-bottom:1px solid var(--border); }
+    .nav-in { max-width:1280px; margin:0 auto; padding:12px 22px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+    .brand { display:flex; align-items:center; gap:10px; font-weight:800; font-size:17px; color:#fff; }
+    .brand img { width:30px; height:30px; }
+    .pill { background:linear-gradient(90deg,var(--blue),#0284c7); color:#fff; font-size:11px; padding:2px 9px; border-radius:99px; font-weight:800; }
+    .nav-links { display:flex; gap:12px; align-items:center; flex-wrap:wrap; font-size:13.5px; font-weight:600; }
+    .nav-links a { color:#cbd5e1; }
+    .btn { display:inline-flex; align-items:center; gap:7px; padding:10px 17px; border-radius:10px; font-weight:700; font-size:14px; border:1px solid var(--border); background:var(--s2); color:#fff; cursor:pointer; }
+    .btn-primary { background:linear-gradient(135deg,var(--blue),#0284c7); border-color:transparent; }
+    .btn-green { background:linear-gradient(135deg,var(--green),#059669); border-color:transparent; }
+    .btn-orange { background:linear-gradient(135deg,var(--orange),#ea580c); border-color:transparent; }
+    .btn-sm { padding:6px 12px; font-size:12.5px; border-radius:8px; }
+    .wrap { max-width:1280px; margin:0 auto; padding:0 22px; }
+    .hero { padding:52px 0 38px; display:grid; grid-template-columns:1.1fr 1fr; gap:30px; align-items:center; }
+    .hero h1 { font-size:clamp(30px,4vw,44px); line-height:1.12; margin:10px 0 14px; }
+    .hero h1 span { background:linear-gradient(90deg,#38bdf8,#34d399); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .eyebrow { display:inline-block; padding:5px 12px; border-radius:99px; background:rgba(56,189,248,.14); color:var(--accent); font-size:12px; font-weight:700; border:1px solid rgba(56,189,248,.35); }
+    .hero-card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:14px; box-shadow:0 20px 50px rgba(0,0,0,.45); }
+    .hero-card img { width:100%; border-radius:10px; display:block; }
+    .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:20px; }
+    .kpi { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:12px; text-align:center; }
+    .kpi strong { display:block; font-size:21px; color:var(--accent); }
+    .kpi span { font-size:11.5px; color:var(--muted); font-weight:600; }
+    section { padding:44px 0; border-top:1px solid rgba(37,56,86,.55); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:14px; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px; }
+    .card h3 { margin:0 0 8px; font-size:15.5px; color:var(--accent); }
+    .card p, .card li { font-size:13px; color:#cbd5e1; }
+    .tut-box { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:18px; }
+    .tut-bar { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
+    .tut-frame { background:#020617; border:1px solid var(--border); border-radius:12px; overflow:hidden; cursor:zoom-in; }
+    .tut-frame img { width:100%; display:block; }
+    .cmd { margin-top:12px; padding:11px 14px; border-radius:9px; background:#020617; border:1px solid var(--border); font-family:ui-monospace,Menlo,monospace; font-size:13px; color:#4ade80; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+    .dots { display:flex; gap:6px; flex-wrap:wrap; }
+    .dot-btn { padding:5px 10px; border-radius:8px; border:1px solid var(--border); background:var(--s2); color:#cbd5e1; font-size:12px; font-weight:700; cursor:pointer; }
+    .dot-btn.active { background:var(--orange); border-color:var(--orange); color:#fff; }
+    .lightbox { display:none; position:fixed; inset:0; background:rgba(2,6,23,.92); z-index:999; align-items:center; justify-content:center; padding:20px; }
+    .lightbox.open { display:flex; }
+    .lightbox img { max-width:96vw; max-height:92vh; border-radius:12px; border:2px solid var(--accent); }
+    footer { border-top:1px solid var(--border); padding:26px 0 40px; text-align:center; color:var(--muted); font-size:13px; }
+    @media (max-width:900px) { .hero { grid-template-columns:1fr; } .kpis { grid-template-columns:repeat(2,1fr); } }
+  </style>
+</head>
+<body>
+<div style="background:#0f172a;color:#cbd5e1;border-bottom:1px solid #334155;padding:8px 18px;font-size:12px;text-align:center;">
+  <strong style="color:#38bdf8;">Independent Open-Source Educational Project:</strong>
+  RoboSkills Studio is <strong>not</strong> affiliated with, endorsed by, or sponsored by Studica® or WorldSkills®.
+  All 3D views &amp; images are <strong>100% original procedural schematics</strong> (zero third-party CAD meshes redistributed; use <code>tools/import_local_step.py</code> for private local STEP files).
+</div>
+  <header class="nav">
+    <div class="nav-in">
+      <div class="brand">
+        <img src="dashboard/frontend/assets/roboskills_icon.svg" alt="RoboSkills Dashboard">
+        <span>RoboSkills Dashboard</span>
+        <span class="pill">STANDALONE V0.2</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#features">All Features</a>
+        <a href="#tutorial">2-Step Tutorial</a>
+        <a href="#launch">1-Click Install</a>
+        <a href="https://momar82.github.io/RoboSkills-3D-Builder/">🛠️ 3D Builder App</a>
+        <a class="btn btn-primary btn-sm" href="https://github.com/momar82/RoboSkills-Dashboard">GitHub Repo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="hero">
+      <div>
+        <span class="eyebrow">🎛️ Standalone Robotics Control Software • No VS Code Required</span>
+        <h1>Configure, Deploy &amp; Drive <span>WorldSkills Studica Robots</span> Standalone</h1>
+        <p style="color:var(--muted); font-size:16px;">
+          Lightweight <strong>3.5 MB</strong> standalone robotics dashboard for Ubuntu 22.04, macOS &amp; Windows. Start by selecting any of the <strong>9 Studica CAD robot presets</strong> (or Custom Robot), customize all 12 <strong>Kit 70211</strong> hardware categories, connect to your VMX2 robot over Ethernet or Hotspot, and control Drive, SLAM, Nav2, 3D VSLAM &amp; VMX GPIO.
+        </p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:18px;">
+          <a class="btn btn-primary" href="#launch">⚡ 1-Click Install &amp; Launch</a>
+          <a class="btn btn-orange" href="#tutorial">📘 6-Screen (2-Step) Tutorial</a>
+          <a class="btn btn-green" href="https://momar82.github.io/RoboSkills-3D-Builder/">🛠️ Open Companion 3D Builder</a>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><strong>9 + 1</strong><span>Robot Presets</span></div>
+          <div class="kpi"><strong>12</strong><span>Kit 70211 Groups</span></div>
+          <div class="kpi"><strong>11</strong><span>Pro Console Tabs</span></div>
+          <div class="kpi"><strong>3.5 MB</strong><span>Ultra-Lean Repo</span></div>
+        </div>
+      </div>
+      <div class="hero-card">
+        <img src="docs/tutorials/images/dash_screen_02.png" alt="RoboSkills Dashboard Robot Selector">
+      </div>
+    </div>
+
+    <section id="features">
+      <h2 style="margin-top:0;">🧩 Complete Dashboard Capabilities</h2>
+      <div class="grid">
+        <div class="card"><h3>1. Robot-First Selector &amp; Kit 70211 Customizer</h3><p>Pick from 4 WorldSkills Base Robots, Bordeaux Training Robot, Basic AMR, 3 Drive Train Frames, or Custom Robot. Customize all 5 Maverick DC Motors, 5 Wheel types, Bevel/Spur/Chain/GT2 gears, Titan CAN, VMX2, Power, Dual T-Mini LiDARs, 3D Camera &amp; Sensors.</p></div>
+        <div class="card"><h3>2. Zero-Internet Setup &amp; Robot Fresh Wizard</h3><p>Auto-discover VMX2 via mDNS/ARP, connect SSH over Ethernet (<code>172.22.11.2</code>) or Hotspot (<code>10.12.34.2</code>), sync UTC clock, switch CycloneDDS profiles, and push validated ROS 2 YAML + URDF.</p></div>
+        <div class="card"><h3>3. Beginner Digital Twin &amp; Safe Driving</h3><p>Clickable SVG Digital Twin for live inspection, Turtle/Normal/Fast speed presets, WASD/QE &amp; Gamepad hold-to-drive, live Orbbec RGB camera, LiDAR obstacle shield, and red software-interlocked <strong>E-STOP</strong>.</p></div>
+        <div class="card"><h3>4. Motor Bench Tests &amp; VMX GPIO Auto-Test</h3><p>Bounded ≤3.0s / ≤60% Titan M0–M3 bench tests, CW/CCW port mapping, and Full Automated VMX FlexDIO/HiCurrDIO readback verification with report export.</p></div>
+        <div class="card"><h3>5. 4-Pane Sensors, 2D SLAM, Nav2 &amp; VSLAM</h3><p>Live 360° LiDAR radar, RGB + 3D Depth + PointCloud + NavX IMU, click-to-goal <code>slam_toolbox</code> + Nav2 navigation, and offloaded laptop <code>rtabmap_slam</code> 3D VSLAM.</p></div>
+        <div class="card"><h3>6. ROS 2 Diagnostics &amp; Python Mission SDK</h3><p>Inspect live ROS 2 Nodes, Topics &amp; Services, export JSON diagnostics, and write autonomous missions with the bundled <code>roboskills_api</code> / <code>rdms_api</code> Python SDK.</p></div>
+      </div>
+    </section>
+
+    <section id="tutorial">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <div>
+          <h2 style="margin:0;">📘 Step-by-Step Illustrated Tutorial (Strictly 2 Steps Per Screen)</h2>
+          <p style="margin:4px 0 0; color:var(--muted);">Click any screen to zoom fullscreen, or view the <a href="docs/tutorials/DASHBOARD_INSTALL_AND_USER_TUTORIAL.md">full Markdown tutorial</a>.</p>
+        </div>
+      </div>
+      <div class="tut-box">
+        <div class="tut-bar">
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button type="button" class="btn btn-sm" id="prev-btn">← Prev</button>
+            <button type="button" class="btn btn-primary btn-sm" id="next-btn">Next →</button>
+            <strong id="cap" style="margin-left:8px;">Screen 1 of 6</strong>
+          </div>
+          <div class="dots" id="dots"></div>
+        </div>
+        <div class="tut-frame" id="zoom"><img id="scr" src="docs/tutorials/images/dash_screen_01.png" alt="Tutorial"></div>
+        <div class="cmd"><span id="cmd-txt"></span><button type="button" class="btn btn-sm" id="copy-btn">📋 Copy</button></div>
+      </div>
+    </section>
+
+    <section id="launch">
+      <h2 style="margin-top:0;">⚡ 1-Click Install &amp; Launch (Ubuntu / macOS / Windows)</h2>
+      <div class="grid">
+        <div class="card"><h3>🐧 Ubuntu 22.04 (Student Laptop)</h3><p><code>git clone https://github.com/momar82/RoboSkills-Dashboard.git</code><br><br><code>cd RoboSkills-Dashboard && bash install_desktop_app.sh && bash launch_dashboard.sh</code></p></div>
+        <div class="card"><h3>🍎 macOS</h3><p>Clone the repository and double-click <code>launch_dashboard.command</code>. Automatically creates <code>.venv</code>, starts FastAPI, and opens the dashboard.</p></div>
+        <div class="card"><h3>🪟 Windows 10 / 11</h3><p>Clone the repository and double-click <code>launch_dashboard.bat</code>. Launches <code>http://127.0.0.1:8765</code> automatically.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lb" onclick="this.classList.remove('open')"><img id="lb-img" src="" alt="Zoom"></div>
+
+  <footer>
+    <strong>RoboSkills Dashboard V0.2</strong> • Standalone WorldSkills Studica AMR Control Software •
+    <a href="https://github.com/momar82/RoboSkills-Dashboard">GitHub</a> •
+    <a href="https://momar82.github.io/RoboSkills-3D-Builder/">3D Builder App</a> •
+    <a href="https://momar82.github.io/RoboSkillsClub/">VS Code Extension Suite</a>
+  </footer>
+
+  <script>
+    const SCREENS = [
+      { img: "docs/tutorials/images/dash_screen_01.png", cap: "Screen 1/6 — Steps 1–2: Clone & Launch Standalone Dashboard", cmd: "git clone https://github.com/momar82/RoboSkills-Dashboard.git && cd RoboSkills-Dashboard && bash launch_dashboard.sh" },
+      { img: "docs/tutorials/images/dash_screen_02.png", cap: "Screen 2/6 — Steps 3–4: Select Robot Preset & Customize Kit 70211 / Custom Parts", cmd: "1. Choose Robot -> Pick Preset (9 Robots + Custom) -> Save & Activate Robot Config" },
+      { img: "docs/tutorials/images/dash_screen_03.png", cap: "Screen 3/6 — Steps 5–6: Connect SSH to VMX2 & Push Validated ROS 2 Configs", cmd: "Ethernet IP: 172.22.11.2 | Competition Hotspot: 10.12.34.2 | User: vmx" },
+      { img: "docs/tutorials/images/dash_screen_04.png", cap: "Screen 4/6 — Steps 7–8: Wake All Systems, Inspect Digital Twin & Drive Safely", cmd: "Wake Up All Systems -> Turtle Mode (0.18 m/s) -> Hold W/A/S/D | Space = STOP" },
+      { img: "docs/tutorials/images/dash_screen_05.png", cap: "Screen 5/6 — Steps 9–10: Motor Bench Tests & Full VMX GPIO Auto-Test Suite", cmd: "Tab 3: Test M0-M3 (Wheels Elevated) | Tab 5: Run Full Auto Test (All Outputs)" },
+      { img: "docs/tutorials/images/dash_screen_06.png", cap: "Screen 6/6 — Steps 11–12: 2D SLAM, Autonomous Nav2, 3D VSLAM & Diagnostics", cmd: "Tab 7: Start SLAM -> Save Map -> Click Goal Pin -> Send Nav2 Goal" },
+    ];
+    let idx = 0;
+    function render() {
+      const s = SCREENS[idx];
+      document.getElementById("scr").src = s.img;
+      document.getElementById("cap").textContent = s.cap;
+      document.getElementById("cmd-txt").textContent = s.cmd;
+      document.getElementById("dots").innerHTML = SCREENS.map((_, i) => `<button type="button" class="dot-btn ${i===idx?"active":""}" data-i="${i}">Screen ${i+1}</button>`).join("");
+      document.querySelectorAll(".dot-btn").forEach(b => b.addEventListener("click", () => { idx = Number(b.dataset.i); render(); }));
+    }
+    document.getElementById("prev-btn").onclick = () => { idx = (idx - 1 + SCREENS.length) % SCREENS.length; render(); };
+    document.getElementById("next-btn").onclick = () => { idx = (idx + 1) % SCREENS.length; render(); };
+    document.getElementById("zoom").onclick = () => { document.getElementById("lb-img").src = SCREENS[idx].img; document.getElementById("lb").classList.add("open"); };
+    document.getElementById("copy-btn").onclick = () => { navigator.clipboard?.writeText(SCREENS[idx].cmd); };
+    render();
+  </script>
+</body>
+</html>
